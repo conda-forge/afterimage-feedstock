@@ -1,0 +1,97 @@
+schema_version: 1
+
+context:
+  name: afterimage
+  version: "1.21"
+  root_version: "6.16.00"
+  hash: c8415df5a0ec1619df5da0a2a36d79a47f1cf5927ee66cb5f045b39bb250c79a
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/root-project/root/archive/v${{ root_version|replace(".","-") }}.tar.gz
+  sha256: ${{ hash }}
+  target_directory: root-source
+  patches:
+    - if: build_platform != target_platform
+      then: 0001-Hackily-fix-cross-compilation.patch
+
+build:
+  number: 1006
+  skip: win
+
+requirements:
+  build:
+    - if: unix
+      then: gnuconfig
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - pkg-config
+    - make
+    - autoconf
+  host:
+    - glib
+    - zlib
+    - freetype
+    - librsvg
+    - libtiff
+    - xorg-xproto
+    - if: linux
+      then: xorg-libx11
+    - if: linux
+      then: xorg-libxcursor
+    - if: linux
+      then: xorg-libxpm
+    - if: linux
+      then: xorg-libxft
+    - if: linux
+      then: xorg-libxext
+    - if: linux
+      then: xorg-libxau
+  run:
+    - zlib
+    - freetype
+    - librsvg
+    - libtiff
+    - if: linux
+      then: xorg-libx11
+    - if: linux
+      then: xorg-libxcursor
+    - if: linux
+      then: xorg-libxpm
+    - if: linux
+      then: xorg-libxft
+    - if: linux
+      then: xorg-libxext
+    - if: linux
+      then: xorg-libxau
+  run_exports:
+    - ${{ pin_subpackage('afterimage', upper_bound='x.x.x') }}
+
+tests:
+  - script:
+      - bash -c 'afterimage-config --help && exit 3 || [ $? -eq 1 ]'
+
+about:
+  license: LGPL-2.1-only
+  license_file: LICENSE
+  summary: Generic image manipulation library
+  description: |
+    libAfterImage is a generic image manipulation library. It was initially
+    implemented to address AfterStep Window Manager's needs for image handling,
+    but it evolved into extremely powerfull and flexible software, suitable for
+    virtually any project that has needs for loading, manipulating, displaying
+    images, as well as writing images in files. Most of the popular image
+    formats are supported using standard libraries, with XCF, XPM, PPM/PNM,
+    BMP, ICO, TGA and GIF being supported internally.
+
+
+  homepage: http://www.afterstep.org/afterimage
+  repository: https://github.com/root-project/root/tree/master/graf2d/asimage/src/libAfterImage
+
+extra:
+  recipe-maintainers:
+    - chrisburr
+    - henryiii
