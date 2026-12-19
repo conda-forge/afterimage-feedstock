@@ -1,0 +1,24 @@
+diff --git a/graf2d/asimage/src/libAfterImage/export.c b/graf2d/asimage/src/libAfterImage/export.c
+index 93b54e1..5564049 100644
+--- a/graf2d/asimage/src/libAfterImage/export.c
++++ b/graf2d/asimage/src/libAfterImage/export.c
+@@ -43,6 +43,7 @@
+ #endif
+ #ifdef HAVE_JPEG
+ /* Include file for users of jpg library. */
++# include <stdlib.h>
+ # undef HAVE_STDLIB_H
+ # ifndef X_DISPLAY_MISSING
+ #  include <X11/Xmd.h>
+diff --git a/graf2d/asimage/src/libAfterImage/import.c b/graf2d/asimage/src/libAfterImage/import.c
+index 9092c42..45b5458 100644
+--- a/graf2d/asimage/src/libAfterImage/import.c
++++ b/graf2d/asimage/src/libAfterImage/import.c
+@@ -51,6 +51,7 @@
+ #endif
+ #ifdef HAVE_JPEG
+ /* Include file for users of png library. */
++# include <stdlib.h>
+ # undef HAVE_STDLIB_H
+ # ifndef X_DISPLAY_MISSING
+ #  include <X11/Xmd.h>
