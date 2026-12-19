@@ -1,13 +1,12 @@
 schema_version: 1
 
 context:
-  name: afterimage
   version: "1.21"
   root_version: "6.16.00"
   hash: c8415df5a0ec1619df5da0a2a36d79a47f1cf5927ee66cb5f045b39bb250c79a
 
 package:
-  name: ${{ name|lower }}
+  name: afterimage
   version: ${{ version }}
 
 source:
@@ -17,6 +16,7 @@ source:
   patches:
     - if: build_platform != target_platform
       then: 0001-Hackily-fix-cross-compilation.patch
+    - 0002-include-stdlib.patch
 
 build:
   number: 1006
@@ -24,11 +24,11 @@ build:
 
 requirements:
   build:
-    - if: unix
-      then: gnuconfig
+    - gnuconfig
     - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
     - ${{ compiler('cxx') }}
-    - pkg-config
+    - pkgconf
     - make
     - autoconf
   host:
@@ -39,40 +39,28 @@ requirements:
     - libtiff
     - xorg-xproto
     - if: linux
-      then: xorg-libx11
-    - if: linux
-      then: xorg-libxcursor
-    - if: linux
-      then: xorg-libxpm
-    - if: linux
-      then: xorg-libxft
-    - if: linux
-      then: xorg-libxext
-    - if: linux
-      then: xorg-libxau
-  run:
-    - zlib
-    - freetype
-    - librsvg
-    - libtiff
-    - if: linux
-      then: xorg-libx11
-    - if: linux
-      then: xorg-libxcursor
-    - if: linux
-      then: xorg-libxpm
-    - if: linux
-      then: xorg-libxft
-    - if: linux
-      then: xorg-libxext
-    - if: linux
-      then: xorg-libxau
+      then:
+        - xorg-libx11
+        - xorg-libxcursor
+        - xorg-libxpm
+        - xorg-libxft
+        - xorg-libxext
+        - xorg-libxau
   run_exports:
     - ${{ pin_subpackage('afterimage', upper_bound='x.x.x') }}
 
 tests:
   - script:
+      # afterimage-config exits with 1 on --help
       - bash -c 'afterimage-config --help && exit 3 || [ $? -eq 1 ]'
+  - package_contents:
+      files:
+        - lib/libAfterImage.so
+      include:
+        - libAfterImage/afterimage.h
+      bin:
+        - afterimage-config
+        - afterimage-libs
 
 about:
   license: LGPL-2.1-only
